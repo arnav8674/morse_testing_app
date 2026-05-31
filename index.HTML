@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Morse Code Suite | Send Only Morse Code P2P</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+      background: radial-gradient(circle at 10% 20%, #0a0f1e, #03060c);
+      min-height: 100vh;
+      color: #eef5ff;
+      padding: 24px;
+    }
+
+    .app {
+      max-width: 1400px;
+      margin: 0 auto;
+      background: rgba(12, 20, 30, 0.55);
+      backdrop-filter: blur(16px);
+      border-radius: 2.5rem;
+      border: 1px solid rgba(255, 215, 0, 0.25);
+      overflow: hidden;
+    }
+
+    .header {
+      padding: 1.5rem 2rem;
+      text-align: center;
+      background: rgba(0, 0, 0, 0.3);
+      border-bottom: 1px solid rgba(255, 215, 0, 0.2);
+    }
+
+    .header h1 {
+      background: linear-gradient(135deg, #FFE6A3, #FFB347);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      font-size: 1.8rem;
+      font-weight: 700;
+    }
+
+    .tabs {
+      display: flex;
+      background: rgba(0, 0, 0, 0.5);
+      padding: 0;
+      flex-wrap: wrap;
+      border-bottom: 1px solid rgba(255, 215, 0, 0.2);
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 1rem 1rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      background: transparent;
+      border: none;
+      color: #bdd4ff;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn:hover {
+      color: white;
+      background: rgba(255, 215, 0, 0.1);
+    }
+
+    .tab-btn.active {
+      color: #ffdf80;
+      background: rgba(255, 215, 0, 0.05);
+    }
+
+    .tab-content {
+      display: none;
+      padding: 2rem;
+      animation: fadeSlide 0.2s ease-out;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    @keyframes fadeSlide {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    textarea, input {
+      width: 100%;
+      background: #0b111ecc;
+      border: 1.5px solid #2c3f55;
+      color: #f0f3fa;
+      border-radius: 1.25rem;
+      padding: 1rem 1.2rem;
+      font-size: 1rem;
+      font-family: 'Courier New', monospace;
+      outline: none;
+    }
+
+    textarea {
+      min-height: 100px;
+      resize: vertical;
+    }
+
+    textarea:focus, input:focus {
+      border-color: #ffcd6b;
+      box-shadow: 0 0 12px rgba(255, 205, 80, 0.3);
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin: 20px 0 15px;
+    }
+
+    button {
+      border: none;
+      padding: 10px 20px;
+      border-radius: 60px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.15s;
+      background: #1e2a3a;
+      color: #edf2ff;
+    }
+
+    button.primary {
+      background: linear-gradient(105deg, #f5b042, #ffda7c);
+      color: #0f1722;
+    }
+
+    button.primary:hover {
+      transform: scale(1.02);
+      filter: brightness(1.05);
+    }
+
+    button.success {
+      background: linear-gradient(105deg, #1b5e20, #4caf50);
+      color: white;
+    }
+
+    button.warning {
+      background: linear-gradient(105deg, #e65100, #ff9800);
+      color: white;
+    }
+
+    button.danger {
+      background: linear-gradient(105deg, #c62828, #f44336);
+      color: white;
+    }
+
+    button.secondary {
+      background: #1f2e3f;
+      border: 1px solid #3b556e;
+    }
+
+    .output-box {
+      background: #03070fcc;
+      border-radius: 1.5rem;
+      padding: 1rem;
+      border-left: 4px solid #ffcd6b;
+      font-family: monospace;
+      font-size: 0.95rem;
+      word-break: break-word;
+      min-height: 80px;
+    }
+
+    .messenger-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .chat-panel {
+      background: rgba(0, 0, 0, 0.35);
+      border-radius: 1.5rem;
+      border: 1px solid rgba(255, 215, 0, 0.25);
+      padding: 1.2rem;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .chat-panel h3 {
+      color: #ffdf9c;
+      margin-bottom: 0.8rem;
+      font-size: 1.1rem;
+    }
+
+    .chat-messages {
+      background: #03070f99;
+      border-radius: 1.2rem;
+      height: 300px;
+      overflow-y: auto;
+      padding: 0.8rem;
+      font-size: 0.85rem;
+      margin-bottom: 0.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .message {
+      background: #142433;
+      padding: 8px 12px;
+      border-radius: 10px;
+      max-width: 95%;
+      word-break: break-word;
+    }
+
+    .message.outgoing {
+      align-self: flex-end;
+      background: linear-gradient(135deg, #1b5e20, #2e7d32);
+    }
+
+    .message.system {
+      align-self: center;
+      background: #1a2538;
+      font-style: italic;
+      font-size: 0.7rem;
+      max-width: 95%;
+      text-align: center;
+    }
+
+    .message.incoming {
+      align-self: flex-start;
+      background: linear-gradient(135deg, #2a3a4e, #1e2f42);
+    }
+
+    .message-meta {
+      font-size: 0.6rem;
+      color: #aac8ff;
+      margin-bottom: 4px;
+    }
+
+    .morse-code-text {
+      font-family: 'Courier New', monospace;
+      font-size: 1rem;
+      font-weight: bold;
+      color: #ffcd6b;
+      letter-spacing: 1px;
+    }
+
+    .status-indicator {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #0e1622;
+      padding: 6px 12px;
+      border-radius: 40px;
+      font-size: 0.75rem;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .led {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #f44336;
+      transition: 0.1s;
+    }
+
+    .led.connected {
+      background: #4caf50;
+      box-shadow: 0 0 6px #00ffaa;
+    }
+
+    .led.connecting {
+      background: #ff9800;
+      box-shadow: 0 0 6px #ff9800;
+      animation: pulse 1s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    .info-card {
+      background: rgba(0, 0, 0, 0.25);
+      border-radius: 1.5rem;
+      padding: 1rem;
+      border: 1px solid rgba(255, 215, 0, 0.2);
+      margin-bottom: 1.5rem;
+    }
+
+    .room-controls {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .room-input {
+      flex: 2;
+      min-width: 180px;
+      padding: 0.7rem 1rem;
+      font-size: 0.95rem;
+      font-family: monospace;
+    }
+
+    .room-buttons {
+      display: flex;
+      gap: 8px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 12px;
+      margin: 15px 0;
+    }
+
+    .stat {
+      background: #0b111ecc;
+      border-radius: 1.2rem;
+      padding: 0.6rem;
+      text-align: center;
+    }
+
+    .stat p {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: #ffe2a4;
+    }
+
+    .morse-display {
+      background: radial-gradient(ellipse at 30% 40%, #0a1322, #02050b);
+      border-radius: 1.5rem;
+      padding: 1.5rem;
+      text-align: center;
+      border: 1px solid #ffd96655;
+      margin-bottom: 1.5rem;
+    }
+
+    #morseCodeGame {
+      font-size: 1.8rem;
+      font-family: monospace;
+      color: #ffdc97;
+      word-break: break-word;
+    }
+
+    .feedback {
+      margin-top: 15px;
+      background: #07111e;
+      border-radius: 1rem;
+      padding: 0.8rem;
+      text-align: center;
+    }
+
+    details {
+      margin-top: 1rem;
+      background: #050a12b3;
+      border-radius: 1.2rem;
+      padding: 0.6rem 1rem;
+    }
+
+    summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: #ffdd99;
+    }
+
+    .morse-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+      gap: 6px;
+      margin-top: 10px;
+      max-height: 200px;
+      overflow-y: auto;
+    }
+
+    .morse-item {
+      background: #142433;
+      padding: 4px 8px;
+      border-radius: 30px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+    }
+
+    .connection-info {
+      background: #0a1220;
+      border-radius: 0.8rem;
+      padding: 8px;
+      margin-top: 8px;
+      font-size: 0.7rem;
+      font-family: monospace;
+    }
+
+    .decode-hint {
+      background: #1a2a3a;
+      border-radius: 0.8rem;
+      padding: 8px;
+      margin-top: 8px;
+      font-size: 0.7rem;
+      text-align: center;
+      border-left: 3px solid #ffcd6b;
+    }
+
+    @media (max-width: 800px) {
+      .messenger-container {
+        grid-template-columns: 1fr;
+      }
+      .tab-content {
+        padding: 1rem;
+      }
+      .room-buttons {
+        flex-direction: column;
+        width: 100%;
+      }
+      .room-buttons button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <h1>📡 MORSE CODE SUITE</h1>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="encoder">🔊 ENCODER</button>
+    <button class="tab-btn" data-tab="decoder">📡 DECODER</button>
+    <button class="tab-btn" data-tab="game">🎯 GAME</button>
+    <button class="tab-btn" data-tab="messenger">💬 .MESSANGER</button>
+  </div>
+
+  <div class="tab-content active" id="encoder">
+    <div class="info-card">
+      <h3>📝 Text to Morse Code</h3>
+      <textarea id="inputText" placeholder="Enter text... Example: HELLO WORLD"></textarea>
+      <div class="btn-group">
+        <button id="convertBtn" class="primary">🔁 Encode</button>
+        <button id="clearEncoderBtn" class="secondary">🗑️ Clear</button>
+      </div>
+      <div class="output-box" id="encoderOutput">✨ Morse sequence will appear here</div>
+    </div>
+    <details>
+      <summary>📖 Morse Reference</summary>
+      <div class="morse-grid" id="encoderTable"></div>
+    </details>
+  </div>
+
+  <div class="tab-content" id="decoder">
+    <div class="info-card">
+      <h3>📡 Morse to Text</h3>
+      <textarea id="morseInput" placeholder="Enter Morse... Example: .... . .-.. .-.. ---"></textarea>
+      <div class="btn-group">
+        <button id="decodeMorseBtn" class="primary">🔓 Decode</button>
+        <button id="clearDecoderBtn" class="secondary">🗑️ Clear</button>
+      </div>
+      <div class="output-box" id="decoderOutput">✨ Decoded text will appear here</div>
+    </div>
+    <details>
+      <summary>📖 Morse Reference</summary>
+      <div class="morse-grid" id="decoderTable"></div>
+    </details>
+  </div>
+
+  <div class="tab-content" id="game">
+    <div class="morse-display">
+      <div id="morseCodeGame">.... . .-.. .-.. ---</div>
+    </div>
+    <input type="text" id="userInputGame" placeholder="Type decoded word..." autocomplete="off">
+    <div class="btn-group">
+      <button id="submitGameBtn" class="primary">✔️ Submit</button>
+      <button id="nextGameBtn" class="secondary">⏩ Next</button>
+      <button id="newGameBtn" class="secondary">🔄 Reset</button>
+    </div>
+    <div class="feedback" id="gameFeedback">🎯 Decode the Morse pattern above</div>
+    <div class="stats">
+      <div class="stat"><h3>✅ Correct</h3><p id="correctCount">0</p></div>
+      <div class="stat"><h3>❌ Wrong</h3><p id="wrongCount">0</p></div>
+      <div class="stat"><h3>🏆 Accuracy</h3><p id="percentageDisplay">0%</p></div>
+    </div>
+  </div>
+
+  <div class="tab-content" id="messenger">
+    <div class="info-card">
+      <h3>📡 .MESSANGER · P2P</h3>
+      <p style="font-size:0.8rem; margin-bottom:10px;">⚡ <strong>How it works:</strong> Type text → Converted to Morse → ONLY Morse code is sent. Receiver sees pure Morse and must decode it themselves!</p>
+      
+      <div class="room-controls">
+        <input type="text" id="roomId" class="room-input" placeholder="Room ID (same for both)" value="morse123">
+        <div class="room-buttons">
+          <button id="createRoomBtn" class="success">🏠 CREATE ROOM (Host)</button>
+          <button id="joinRoomBtn" class="warning">🔗 JOIN ROOM (Client)</button>
+          <button id="disconnectBtn" class="danger">🚪 Disconnect</button>
+        </div>
+      </div>
+      
+      <div class="status-indicator">
+        <span class="led" id="statusLed"></span>
+        <span id="statusText"><strong>Status:</strong> Disconnected</span>
+        <span id="peerInfo" style="margin-left: auto; font-size: 0.7rem;"></span>
+      </div>
+      <div class="connection-info" id="connectionInfo">
+        💡 One computer clicks CREATE ROOM, the other clicks JOIN ROOM with same Room ID
+      </div>
+    </div>
+
+    <div class="messenger-container">
+      <div class="chat-panel">
+        <h3>📤 Send Message (Auto-converts to Morse)</h3>
+        <textarea id="sendMessage" placeholder="Type your message in English...&#10;It will be converted to Morse code before sending"></textarea>
+        <div class="btn-group">
+          <button id="sendBtn" class="primary">📡 Send as Morse Code Only</button>
+        </div>
+        <div class="output-box" id="morsePreview" style="font-size:0.85rem;">
+          ⚡ Your message as Morse: (will appear here)
+        </div>
+        <div class="decode-hint">
+          🔍 <strong>Tip:</strong> Your text will be converted to Morse and ONLY the Morse code is sent to the other desktop.
+        </div>
+      </div>
+
+      <div class="chat-panel">
+        <h3>📨 Incoming Morse Code </h3>
+        <div class="chat-messages" id="messages">
+          <div class="message system">💡 Waiting for connection...</div>
+        </div>
+        <div class="output-box" id="incomingMorse" style="font-size:0.9rem; font-family: monospace;">
+          🔊 No Message received yet
+        </div>
+        <div class="btn-group">
+          <button id="decodeIncomingBtn" class="secondary">🔓 Decode Selected Morse</button>
+          <button id="copyMorseBtn" class="secondary">📋 Copy Morse Code</button>
+        </div>
+        <div class="decode-hint">
+          💡 <strong>Decode incoming Message:</strong> Select/click on any Morse message above, then click "Decode Selected Morse" to translate it.
+        </div>
+      </div>
+    </div>
+    
+    <details>
+      <summary>📖 How to Use - Send Only Morse</summary>
+      <div style="margin-top: 10px; line-height: 1.6;">
+        <p><strong>1. CONNECT:</strong> One computer clicks CREATE ROOM (Host), other clicks JOIN ROOM with same Room ID</p>
+        <p><strong>2. SEND:</strong> Type text in left panel → Click "Send as Morse Code Only" → Only Morse code is transmitted</p>
+        <p><strong>3. RECEIVE:</strong> Incoming Morse appears in right panel in <span class="morse-code-text">.... . .-.. .-.. ---</span> format</p>
+        <p><strong>4. DECODE:</strong> Click on any Morse message, then click "Decode Selected Morse" to translate it</p>
+        <p><strong>5. COPY:</strong> Use "Copy Morse Code" to copy raw Morse for decoding elsewhere</p>
+        <p><strong>🎯 Challenge:</strong> Practice decoding Morse manually! The receiver sees only dots, dashes, and spaces.</p>
+      </div>
+    </details>
+  </div>
+
+  <footer style="text-align: center; padding: 0.8rem; border-top: 1px solid rgba(255,215,0,0.2); font-size: 0.7rem;">
+    🔐 Send ONLY Morse Code P2P | Receiver decodes manually | Desktop-to-Desktop
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+  // MORSE CODE DICTIONARY
+  const MORSE = {
+    'A': '.-', 'B': '-...', 'C': '-.-.', 'D': '-..', 'E': '.', 'F': '..-.', 'G': '--.', 'H': '....',
+    'I': '..', 'J': '.---', 'K': '-.-', 'L': '.-..', 'M': '--', 'N': '-.', 'O': '---', 'P': '.--.',
+    'Q': '--.-', 'R': '.-.', 'S': '...', 'T': '-', 'U': '..-', 'V': '...-', 'W': '.--', 'X': '-..-',
+    'Y': '-.--', 'Z': '--..', '0': '-----', '1': '.----', '2': '..---', '3': '...--', '4': '....-',
+    '5': '.....', '6': '-....', '7': '--...', '8': '---..', '9': '----.', '.': '.-.-.-', ',': '--..--',
+    '?': '..--..', '!': '-.-.--', ':': '---...', ';': '-.-.-.', '"': '.-..-.', "'": '.----.', '/': '-..-.',
+    '(': '-.--.', ')': '-.--.-', '=': '-...-', '+': '.-.-.', '@': '.--.-.', ' ': '/'
+  };
+
+  const REVERSE_MORSE = {};
+  for (const [char, code] of Object.entries(MORSE)) {
+    REVERSE_MORSE[code] = char;
+  }
+
+  function textToMorse(str) {
+    if (!str) return '';
+    let result = [];
+    for (let ch of str) {
+      const upper = ch.toUpperCase();
+      const code = MORSE[upper];
+      if (code) result.push(code);
+      else if (ch === ' ') result.push('/');
+      else result.push('?');
+    }
+    return result.join(' ');
+  }
+
+  function morseToText(morseStr) {
+    if (!morseStr.trim()) return '';
+    const symbols = morseStr.trim().split(/\s+/);
+    let result = '';
+    for (let code of symbols) {
+      if (code === '/') result += ' ';
+      else result += REVERSE_MORSE[code] || '?';
+    }
+    return result;
+  }
+
+  // TAB SWITCHING
+  function initTabs() {
+    const tabs = document.querySelectorAll('.tab-btn');
+    const contents = document.querySelectorAll('.tab-content');
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        const tabId = tab.getAttribute('data-tab');
+        tabs.forEach(t => t.classList.remove('active'));
+        contents.forEach(c => c.classList.remove('active'));
+        tab.classList.add('active');
+        const activeContent = document.getElementById(tabId);
+        if (activeContent) activeContent.classList.add('active');
+      });
+    });
+  }
+
+  // ENCODER/DECODER
+  function initEncoderDecoder() {
+    document.getElementById('convertBtn')?.addEventListener('click', () => {
+      const text = document.getElementById('inputText').value;
+      document.getElementById('encoderOutput').textContent = text ? textToMorse(text) : '✨ Morse sequence';
+    });
+    document.getElementById('clearEncoderBtn')?.addEventListener('click', () => {
+      document.getElementById('inputText').value = '';
+      document.getElementById('encoderOutput').textContent = '✨ Morse sequence';
+    });
+    document.getElementById('decodeMorseBtn')?.addEventListener('click', () => {
+      const morse = document.getElementById('morseInput').value;
+      document.getElementById('decoderOutput').textContent = morse ? morseToText(morse) : '✨ Decoded text';
+    });
+    document.getElementById('clearDecoderBtn')?.addEventListener('click', () => {
+      document.getElementById('morseInput').value = '';
+      document.getElementById('decoderOutput').textContent = '✨ Decoded text';
+    });
+  }
+
+  // GAME
+  const words = ['HELLO', 'WORLD', 'MORSE', 'CODE', 'RADIO', 'SIGNAL', 'ALPHA', 'BRAVO', 'DELTA', 'SOS', 'HELP'];
+  let correct = 0, wrong = 0, answered = false, currentAnswer = '';
+
+  function initGame() {
+    const morseDisplay = document.getElementById('morseCodeGame');
+    const userInput = document.getElementById('userInputGame');
+    const feedback = document.getElementById('gameFeedback');
+    const correctSpan = document.getElementById('correctCount');
+    const wrongSpan = document.getElementById('wrongCount');
+    const percentSpan = document.getElementById('percentageDisplay');
+
+    function updateStats() {
+      const total = correct + wrong;
+      correctSpan.textContent = correct;
+      wrongSpan.textContent = wrong;
+      percentSpan.textContent = total === 0 ? '0%' : Math.round((correct / total) * 100) + '%';
+    }
+
+    function newQuestion() {
+      currentAnswer = words[Math.floor(Math.random() * words.length)];
+      morseDisplay.textContent = textToMorse(currentAnswer);
+      userInput.value = '';
+      userInput.disabled = false;
+      answered = false;
+      feedback.textContent = '🎯 Decode the Morse code above';
+    }
+
+    function submitAnswer() {
+      if (answered) return;
+      const answer = userInput.value.trim().toUpperCase();
+      if (!answer) { feedback.textContent = '📝 Type your answer!'; return; }
+      if (answer === currentAnswer) { correct++; feedback.innerHTML = `✅ Correct! <strong>${currentAnswer}</strong>`; }
+      else { wrong++; feedback.innerHTML = `❌ Wrong! Correct: <strong>${currentAnswer}</strong>`; }
+      answered = true;
+      userInput.disabled = true;
+      updateStats();
+    }
+
+    document.getElementById('submitGameBtn')?.addEventListener('click', submitAnswer);
+    document.getElementById('nextGameBtn')?.addEventListener('click', newQuestion);
+    document.getElementById('newGameBtn')?.addEventListener('click', () => { correct = 0; wrong = 0; updateStats(); newQuestion(); });
+    userInput?.addEventListener('keydown', (e) => { if (e.key === 'Enter') submitAnswer(); });
+    newQuestion();
+  }
+
+  //  MESSENGER 
+  function initP2PMessenger() {
+    let peer = null;
+    let currentConn = null;
+    let isConnected = false;
+    let isHost = false;
+    let selectedMorse = '';
+    
+    const roomInput = document.getElementById('roomId');
+    const createBtn = document.getElementById('createRoomBtn');
+    const joinBtn = document.getElementById('joinRoomBtn');
+    const disconnectBtn = document.getElementById('disconnectBtn');
+    const sendBtn = document.getElementById('sendBtn');
+    const sendMessage = document.getElementById('sendMessage');
+    const morsePreview = document.getElementById('morsePreview');
+    const messagesDiv = document.getElementById('messages');
+    const incomingMorseDiv = document.getElementById('incomingMorse');
+    const statusLed = document.getElementById('statusLed');
+    const statusText = document.getElementById('statusText');
+    const peerInfo = document.getElementById('peerInfo');
+    const connectionInfo = document.getElementById('connectionInfo');
+    const decodeIncomingBtn = document.getElementById('decodeIncomingBtn');
+    const copyMorseBtn = document.getElementById('copyMorseBtn');
+
+    function addMessage(text, type = 'system', morseCode = '') {
+      const msgDiv = document.createElement('div');
+      msgDiv.className = `message ${type}`;
+      const time = new Date().toLocaleTimeString();
+      const label = type === 'outgoing' ? '📤 Sent Morse' : type === 'incoming' ? '📡 Received Morse' : 'ℹ️ System';
+      
+      if (type === 'incoming' && morseCode) {
+        msgDiv.innerHTML = `
+          <div class="message-meta">${label} ${time}</div>
+          <div class="morse-code-text" onclick="selectMorseCode(this)" style="cursor: pointer; font-size: 1.1rem; letter-spacing: 1px;">${morseCode}</div>
+          <div style="font-size: 0.7rem; color: #888; margin-top: 4px;">👆 Click to select, then press "Decode Selected Morse"</div>
+        `;
+        msgDiv.setAttribute('data-morse', morseCode);
+      } else {
+        msgDiv.innerHTML = `<div class="message-meta">${label} ${time}</div><div>${text}</div>`;
+      }
+      
+      messagesDiv.appendChild(msgDiv);
+      messagesDiv.scrollTop = messagesDiv.scrollHeight;
+      while (messagesDiv.children.length > 50) messagesDiv.removeChild(messagesDiv.firstChild);
+    }
+
+    function updateStatus(connected, connecting = false) {
+      isConnected = connected;
+      if (connected) {
+        statusLed.className = 'led connected';
+        statusText.innerHTML = '<strong>Status:</strong> ✅ Connected!';
+        connectionInfo.innerHTML = '✅ <strong>Connected!</strong> You can now send Morse code messages.';
+        connectionInfo.style.background = '#1a3a2a';
+      } else if (connecting) {
+        statusLed.className = 'led connecting';
+        statusText.innerHTML = '<strong>Status:</strong> 🔄 Connecting...';
+        connectionInfo.innerHTML = '🔄 Connecting to peer... Please wait.';
+        connectionInfo.style.background = '#3a2a1a';
+      } else {
+        statusLed.className = 'led';
+        statusText.innerHTML = '<strong>Status:</strong> Disconnected';
+        connectionInfo.innerHTML = '💡 One computer clicks CREATE ROOM (Host), other clicks JOIN ROOM with same Room ID';
+        connectionInfo.style.background = '#0a1220';
+      }
+    }
+
+    function sendMorseOnly() {
+      if (!currentConn || !isConnected) {
+        addMessage('❌ Not connected to any peer!', 'system');
+        return;
+      }
+      const text = sendMessage.value.trim();
+      if (!text) {
+        addMessage('📝 Type a message first!', 'system');
+        return;
+      }
+      const morse = textToMorse(text);
+      if (morse.includes('?')) {
+        addMessage('⚠️ Message contains unsupported characters! Use A-Z, 0-9, punctuation.', 'system');
+        return;
+      }
+      
+      // Send ONLY the Morse code
+      currentConn.send({
+        type: 'morse_only',
+        morse: morse
+      });
+      
+      addMessage(`Original: "${text}"`, 'outgoing');
+      addMessage(`Morse sent: ${morse}`, 'outgoing', morse);
+      sendMessage.value = '';
+      morsePreview.innerHTML = `⚡ Your message as Morse: <span style="color:#ffcd6b; font-family:monospace;">${morse}</span>`;
+      
+      setTimeout(() => {
+        morsePreview.innerHTML = '⚡ Your message as Morse: (will appear here)';
+      }, 3000);
+    }
+
+    function disconnect() {
+      if (currentConn) {
+        try { currentConn.close(); } catch(e) {}
+        currentConn = null;
+      }
+      if (peer) {
+        try { peer.destroy(); } catch(e) {}
+        peer = null;
+      }
+      isConnected = false;
+      isHost = false;
+      updateStatus(false);
+      addMessage('👋 Disconnected from session', 'system');
+      incomingMorseDiv.innerHTML = '🔊 No Morse code received yet';
+      peerInfo.textContent = '';
+    }
+
+    // CREATE ROOM as Host
+    createBtn.onclick = () => {
+      if (isConnected) {
+        addMessage('Already connected! Disconnect first.', 'system');
+        return;
+      }
+      
+      const roomId = roomInput.value.trim();
+      if (!roomId) {
+        addMessage('❌ Please enter a Room ID', 'system');
+        return;
+      }
+      
+      disconnect();
+      isHost = true;
+      updateStatus(false, true);
+      addMessage(`🏠 Creating room "${roomId}" as HOST...`, 'system');
+      connectionInfo.innerHTML = `🏠 Creating room "${roomId}" as HOST...<br>Waiting for client to connect...`;
+      
+      peer = new Peer(roomId, {
+        config: { 
+          iceServers: [
+            { urls: 'stun:stun.l.google.com:19302' },
+            { urls: 'stun:stun1.l.google.com:19302' }
+          ] 
+        }
+      });
+      
+      peer.on('open', (id) => {
+        addMessage(`✅ Host created! Peer ID: ${id}`, 'system');
+        peerInfo.textContent = `Host ID: ${id}`;
+        connectionInfo.innerHTML = `🏠 <strong>HOST MODE ACTIVE</strong><br>Room: ${roomId}<br>Waiting for client to join...`;
+        
+        peer.on('connection', (conn) => {
+          addMessage('🔗 Client connected!', 'system');
+          currentConn = conn;
+          updateStatus(true);
+          connectionInfo.innerHTML = `✅ <strong>CONNECTED!</strong><br>Start sending Morse code messages!`;
+          
+          conn.on('data', (data) => {
+            if (data.type === 'morse_only') {
+              incomingMorseDiv.innerHTML = `🔊 Received Morse: <span style="color:#ffcd6b; font-family:monospace; font-size:1rem;">${data.morse}</span>`;
+              addMessage(`${data.morse}`, 'incoming', data.morse);
+            }
+          });
+          
+          conn.on('close', () => {
+            addMessage('🔌 Client disconnected.', 'system');
+            currentConn = null;
+            updateStatus(false);
+            connectionInfo.innerHTML = `🏠 Host still active. Waiting for client to reconnect...`;
+          });
+        });
+      });
+      
+      peer.on('error', (err) => {
+        if (err.type === 'peer-unavailable') {
+          addMessage('❌ Room ID already taken! Try a different Room ID or click JOIN ROOM.', 'system');
+          connectionInfo.innerHTML = '❌ <strong>Room ID taken!</strong> Try JOIN ROOM instead.';
+        } else {
+          addMessage(`❌ Error: ${err.message || err.type}`, 'system');
+        }
+        disconnect();
+      });
+    };
+    
+    // JOIN ROOM as Client
+    joinBtn.onclick = () => {
+      if (isConnected) {
+        addMessage('Already connected! Disconnect first.', 'system');
+        return;
+      }
+      
+      const roomId = roomInput.value.trim();
+      if (!roomId) {
+        addMessage('❌ Please enter a Room ID', 'system');
+        return;
+      }
+      
+      disconnect();
+      isHost = false;
+      updateStatus(false, true);
+      addMessage(`🔗 Joining room "${roomId}" as CLIENT...`, 'system');
+      connectionInfo.innerHTML = `🔗 Connecting to room "${roomId}" as CLIENT...`;
+      
+      const clientId = 'client_' + Math.random().toString(36).substr(2, 8);
+      
+      peer = new Peer(clientId, {
+        config: { 
+          iceServers: [
+            { urls: 'stun:stun.l.google.com:19302' },
+            { urls: 'stun:stun1.l.google.com:19302' }
+          ] 
+        }
+      });
+      
+      peer.on('open', (id) => {
+        addMessage(`✅ Client ready! Connecting to host...`, 'system');
+        peerInfo.textContent = `Client ID: ${id.substr(0, 15)}...`;
+        
+        const conn = peer.connect(roomId);
+        
+        conn.on('open', () => {
+          addMessage('🎉 Successfully connected to host!', 'system');
+          currentConn = conn;
+          updateStatus(true);
+          connectionInfo.innerHTML = `✅ <strong>CONNECTED!</strong><br>You can now send Morse code messages.`;
+          
+          conn.on('data', (data) => {
+            if (data.type === 'morse_only') {
+              incomingMorseDiv.innerHTML = `🔊 Received Morse: <span style="color:#ffcd6b; font-family:monospace; font-size:1rem;">${data.morse}</span>`;
+              addMessage(`${data.morse}`, 'incoming', data.morse);
+            }
+          });
+          
+          conn.on('close', () => {
+            addMessage('🔌 Connection to host closed.', 'system');
+            currentConn = null;
+            updateStatus(false);
+          });
+        });
+        
+        conn.on('error', (err) => {
+          addMessage(`❌ Failed to connect: No host found for room "${roomId}"`, 'system');
+          connectionInfo.innerHTML = `❌ <strong>No host found!</strong><br>Make sure someone created the room with ID: ${roomId}`;
+          disconnect();
+        });
+      });
+      
+      peer.on('error', (err) => {
+        addMessage(`❌ Peer error: ${err.message || err.type}`, 'system');
+        disconnect();
+      });
+    };
+    
+    // Decode selected Morse message
+    decodeIncomingBtn.onclick = () => {
+      const selected = document.querySelector('.message.incoming.selected');
+      if (selected && selected.getAttribute('data-morse')) {
+        const morse = selected.getAttribute('data-morse');
+        const decoded = morseToText(morse);
+        alert(`📝 Decoded Message:\n\nMorse: ${morse}\n\nText: "${decoded}"`);
+        addMessage(`📖 Decoded: "${decoded}" from Morse: ${morse}`, 'system');
+      } else {
+        // Try to get the currently displayed Morse
+        const currentMorse = incomingMorseDiv.innerText.replace('🔊 Received Morse:', '').trim();
+        if (currentMorse && currentMorse !== 'No Morse code received yet') {
+          const decoded = morseToText(currentMorse);
+          alert(`📝 Decoded Message:\n\nMorse: ${currentMorse}\n\nText: "${decoded}"`);
+        } else {
+          alert('💡 Click on any Morse message in the chat above first, then click Decode!');
+        }
+      }
+    };
+    
+    // Copy Morse code
+    copyMorseBtn.onclick = () => {
+      const selected = document.querySelector('.message.incoming.selected');
+      let morseToCopy = '';
+      if (selected && selected.getAttribute('data-morse')) {
+        morseToCopy = selected.getAttribute('data-morse');
+      } else {
+        morseToCopy = incomingMorseDiv.innerText.replace('🔊 Received Morse:', '').trim();
+        if (morseToCopy === 'No Morse code received yet') morseToCopy = '';
+      }
+      
+      if (morseToCopy) {
+        navigator.clipboard.writeText(morseToCopy).then(() => {
+          addMessage('📋 Morse code copied to clipboard!', 'system');
+        }).catch(() => {
+          alert('Failed to copy');
+        });
+      } else {
+        alert('No Morse code to copy!');
+      }
+    };
+    
+    // Allow clicking on messages to select them
+    document.addEventListener('click', (e) => {
+      if (e.target.closest('.message.incoming')) {
+        document.querySelectorAll('.message.incoming').forEach(msg => {
+          msg.classList.remove('selected');
+          msg.style.border = 'none';
+        });
+        const msg = e.target.closest('.message.incoming');
+        msg.classList.add('selected');
+        msg.style.border = '2px solid #ffcd6b';
+      }
+    });
+    
+    disconnectBtn.onclick = disconnect;
+    sendBtn.onclick = sendMorseOnly;
+    
+    sendMessage.oninput = () => {
+      const preview = textToMorse(sendMessage.value);
+      if (preview) {
+        morsePreview.innerHTML = `⚡ Your message as Morse: <span style="color:#ffcd6b; font-family:monospace;">${preview}</span>`;
+      } else {
+        morsePreview.innerHTML = '⚡ Your message as Morse: (will appear here)';
+      }
+    };
+    
+    sendMessage.onkeydown = (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMorseOnly();
+      }
+    };
+  }
+
+  // Make selectMorseCode available globally
+  window.selectMorseCode = function(element) {
+    document.querySelectorAll('.message.incoming').forEach(msg => {
+      msg.classList.remove('selected');
+      msg.style.border = 'none';
+    });
+    const msgDiv = element.closest('.message.incoming');
+    if (msgDiv) {
+      msgDiv.classList.add('selected');
+      msgDiv.style.border = '2px solid #ffcd6b';
+    }
+  };
+
+  // BUILD TABLES
+  function buildTables() {
+    ['encoderTable', 'decoderTable'].forEach(tableId => {
+      const container = document.getElementById(tableId);
+      if (container) {
+        container.innerHTML = '';
+        Object.entries(MORSE).filter(([ch]) => ch !== ' ').sort().forEach(([char, code]) => {
+          const div = document.createElement('div');
+          div.className = 'morse-item';
+          div.innerHTML = `<span class="char">${char}</span><span class="code">${code}</span>`;
+          container.appendChild(div);
+        });
+      }
+    });
+  }
+
+  // INIT ALL
+  initTabs();
+  initEncoderDecoder();
+  initGame();
+  initP2PMessenger();
+  buildTables();
+</script>
+</body>
+</html>
